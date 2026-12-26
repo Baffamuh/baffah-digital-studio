@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798300061927,
+      "tag": "0000_create_website_backend",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798300300776,
+      "tag": "0001_tighten_table_permissions",
+      "breakpoints": true
+    }
+  ]
+}

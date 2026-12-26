@@ -1,0 +1,152 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+import { imageUrl, publicClient, unwrap } from "./content.server";
+
+export const getSettings = createServerFn({ method: "GET" }).handler(async () => {
+  const data = unwrap(
+    await publicClient()
+      .from("site_settings")
+      .select("contact_email, phone, whatsapp, address")
+      .maybeSingle(),
+  );
+  return data ?? { contact_email: "", phone: "", whatsapp: "", address: "" };
+});
+
+export const getServices = createServerFn({ method: "GET" }).handler(async () => {
+  const rows = unwrap(
+    await publicClient()
+      .from("services")
+      .select("slug, title, description, icon")
+      .eq("published", true)
+      .order("sort_order"),
+  );
+  return rows ?? [];
+});
+
+export const getProjects = createServerFn({ method: "GET" }).handler(async () => {
+  const rows = unwrap(
+    await publicClient()
+      .from("projects")
+      .select("id, title, summary, url, image_path")
+      .eq("published", true)
+      .order("sort_order")
+      .order("created_at", { ascending: false }),
+  );
+  return Promise.all(
+    (rows ?? []).map(async (row) => ({
+      id: row.id,
+      title: row.title,
+      summary: row.summary,
+      url: row.url,
+      image: await imageUrl(row.image_path),
+    })),
+  );
+});
+
+export const getProducts = createServerFn({ method: "GET" }).handler(async () => {
+  const rows = unwrap(
+    await publicClient()
+      .from("products")
+      .select("id, name, summary, url, image_path")
+      .eq("published", true)
+      .order("sort_order")
+      .order("created_at", { ascending: false }),
+  );
+  return Promise.all(
+    (rows ?? []).map(async (row) => ({
+      id: row.id,
+      title: row.name,
+      summary: row.summary,
+      url: row.url,
+      image: await imageUrl(row.image_path),
+    })),
+  );
+});
+
+export const getPricingPlans = createServerFn({ method: "GET" }).handler(async () => {
+  const rows = unwrap(
+    await publicClient()
+      .from("pricing_plans")
+      .select("id, name, description, price_label, features")
+      .eq("published", true)
+      .order("sort_order"),
+  );
+  return rows ?? [];
+});
+
+export const getFaqs = createServerFn({ method: "GET" }).handler(async () => {
+  const rows = unwrap(
+    await publicClient()
+      .from("faqs")
+      .select("id, question, answer")
+      .eq("published", true)
+      .order("sort_order"),
+  );
+  return rows ?? [];
+});
+
+export const getBlogPosts = createServerFn({ method: "GET" }).handler(async () => {
+  const rows = unwrap(
+    await publicClient()
+      .from("blog_posts")
+      .select("slug, title, excerpt, published_at, cover_image_path")
+      .eq("published", true)
+      .order("published_at", { ascending: false })
+      .limit(100),
+  );
+  return Promise.all(
+    (rows ?? []).map(async (row) => ({
+      slug: row.slug,
+      title: row.title,
+      excerpt: row.excerpt,
+      publishedAt: row.published_at,
+      image: await imageUrl(row.cover_image_path),
+    })),
+  );
+});
+
+const slugInput = (data: unknown) => z.object({ slug: z.string().min(1).max(200) }).parse(data);
+
+export const getBlogPost = createServerFn({ method: "GET" })
+  .inputValidator(slugInput)
+  .handler(async ({ data }) => {
+    const row = unwrap(
+      await publicClient()
+        .from("blog_posts")
+        .select("title, excerpt, body, published_at, cover_image_path")
+        .eq("slug", data.slug)
+        .eq("published", true)
+        .maybeSingle(),
+    );
+    if (!row) return null;
+    return {
+      title: row.title,
+      excerpt: row.excerpt,
+      body: row.body,
+      publishedAt: row.published_at,
+      image: await imageUrl(row.cover_image_path),
+    };
+  });
+
+const sectionsSchema = z.array(z.object({ heading: z.string(), body: z.string() })).catch([]);
+
+export const getPage = createServerFn({ method: "GET" })
+  .inputValidator(slugInput)
+  .handler(async ({ data }) => {
+    const row = unwrap(
+      await publicClient()
+        .from("pages")
+        .select("title, intro, sections, updated_at")
+        .eq("slug", data.slug)
+        .eq("published", true)
+        .maybeSingle(),
+    );
+    if (!row) return null;
+    return {
+      title: row.title,
+      intro: row.intro,
+      sections: sectionsSchema.parse(row.sections),
+      updatedAt: row.updated_at,
+    };
+  });

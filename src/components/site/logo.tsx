@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import emblem from "@/assets/baffah-emblem.webp.asset.json";
+import emblem from "@/assets/baffah-emblem.webp";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,7 @@ export function Logo({ className, inverted = false }: { className?: string; inve
       className={cn("inline-flex items-center gap-2.5", className)}
     >
       <img
-        src={emblem.url}
+        src={emblem}
         alt=""
         width={256}
         height={256}

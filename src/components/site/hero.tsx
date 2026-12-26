@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
-import fullLogo from "@/assets/baffah-logo-full.webp.asset.json";
+import fullLogo from "@/assets/baffah-logo-full.webp";
 import { QuoteButton } from "@/components/site/quote-button";
 import { Button } from "@/components/ui/button";
 import { site } from "@/lib/site";
@@ -41,7 +41,7 @@ export function Hero() {
 
         <div className="mx-auto w-full max-w-[17rem] sm:max-w-xs lg:max-w-md">
           <img
-            src={fullLogo.url}
+            src={fullLogo}
             alt="Baffah Labs & Solutions logo"
             width={840}
             height={840}

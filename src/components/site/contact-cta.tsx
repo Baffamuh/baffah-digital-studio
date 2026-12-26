@@ -1,13 +1,8 @@
-import { Mail, MessageCircle, Phone } from "lucide-react";
-
+import { contactMethods, type ContactSettings } from "@/components/site/contact-details";
 import { QuoteButton } from "@/components/site/quote-button";
 import { Button } from "@/components/ui/button";
-import { quoteHref, site } from "@/lib/site";
 
-export function ContactCta() {
-  const { email, phone, whatsapp } = site.contact;
-  const hasContact = Boolean(email || phone || whatsapp);
-
+export function ContactCta({ settings }: { settings: ContactSettings }) {
   return (
     <section id="contact" className="bg-surface px-5 py-16 sm:px-8 sm:py-24">
       <div className="reveal relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12 sm:py-20">
@@ -19,40 +14,19 @@ export function ContactCta() {
           <p className="mt-4 text-base leading-relaxed sm:text-lg">
             Tell us what you want to create or improve, and let us talk about the next step.
           </p>
-
-          {hasContact ? (
-            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
-              {quoteHref() ? <QuoteButton variant="cyan" size="xl" /> : null}
-              {whatsapp ? (
-                <Button asChild variant="outlineNavy" size="xl">
-                  <a href={`https://wa.me/${whatsapp}`}>
-                    <MessageCircle />
-                    WhatsApp
+          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
+            <QuoteButton variant="cyan" size="xl" />
+            {contactMethods(settings).map((method) =>
+              method.href ? (
+                <Button key={method.label} asChild variant="outlineNavy" size="xl">
+                  <a href={method.href}>
+                    <method.icon />
+                    {method.label}
                   </a>
                 </Button>
-              ) : null}
-              {phone ? (
-                <Button asChild variant="outlineNavy" size="xl">
-                  <a href={`tel:${phone.replace(/\s/g, "")}`}>
-                    <Phone />
-                    {phone}
-                  </a>
-                </Button>
-              ) : null}
-              {email ? (
-                <Button asChild variant="outlineNavy" size="xl">
-                  <a href={`mailto:${email}`}>
-                    <Mail />
-                    {email}
-                  </a>
-                </Button>
-              ) : null}
-            </div>
-          ) : (
-            <p className="mx-auto mt-9 max-w-md rounded-xl border border-dashed border-primary-foreground/50 bg-navy/25 px-5 py-4 text-sm leading-relaxed">
-              Our contact details will be published here soon. Please check back to request a quote.
-            </p>
-          )}
+              ) : null,
+            )}
+          </div>
         </div>
       </div>
     </section>

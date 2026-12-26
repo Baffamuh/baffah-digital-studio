@@ -12,7 +12,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { navLinks, site } from "@/lib/site";
+import { moreLinks, navLinks, site } from "@/lib/site";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -26,10 +26,10 @@ export function SiteHeader() {
         <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">
           {navLinks.map((link) => (
             <Link
-              key={link.hash}
-              to="/"
-              hash={link.hash}
+              key={link.to}
+              to={link.to}
               className="text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
+              activeProps={{ className: "!text-primary" }}
             >
               {link.label}
             </Link>
@@ -48,13 +48,13 @@ export function SiteHeader() {
             <SheetTitle className="font-display">Menu</SheetTitle>
             <SheetDescription>{site.tagline}</SheetDescription>
             <nav aria-label="Mobile" className="flex flex-col">
-              {navLinks.map((link) => (
+              {moreLinks.map((link) => (
                 <Link
-                  key={link.hash}
-                  to="/"
-                  hash={link.hash}
+                  key={link.to}
+                  to={link.to}
                   onClick={close}
-                  className="border-b py-3.5 text-base font-semibold hover:text-primary"
+                  className="border-b py-3 text-base font-semibold hover:text-primary"
+                  activeProps={{ className: "text-primary" }}
                 >
                   {link.label}
                 </Link>

@@ -8,6 +8,7 @@ import { Process } from "@/components/site/process";
 import { Projects } from "@/components/site/projects";
 import { Services } from "@/components/site/services";
 import { WhyUs } from "@/components/site/why-us";
+import { getProjects, getServices, getSettings } from "@/lib/content.functions";
 import { site } from "@/lib/site";
 
 const title = `${site.name} | ${site.tagline}`;
@@ -25,20 +26,30 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: async () => {
+    const [services, projects, settings] = await Promise.all([
+      getServices(),
+      getProjects(),
+      getSettings(),
+    ]);
+    return { services, projects, settings };
+  },
   component: Index,
 });
 
 function Index() {
+  const { services, projects, settings } = Route.useLoaderData();
+
   return (
     <main>
       <Hero />
       <About />
-      <Services />
+      <Services services={services} />
       <WhyUs />
-      <Projects />
+      <Projects projects={projects} />
       <Process />
       <Pricing />
-      <ContactCta />
+      <ContactCta settings={settings} />
     </main>
   );
 }
