@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Company details, contact channels and nav links live in `src/lib/site.ts`, page sections in `src/components/site/`; why: later phases add contact details and pages without rebuilding.
