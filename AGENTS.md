@@ -32,3 +32,5 @@ use the editor.
 ## Project rules
 
 - Company details, contact channels and nav links live in `src/lib/site.ts`, page sections in `src/components/site/`; why: later phases add contact details and pages without rebuilding.
+- No runtime code may need the service role key or `LOVABLE_API_KEY` to work: public reads and enquiry inserts use the publishable key under RLS, admin screens use the signed-in session; why: the site must also run on Vercel, where those secrets do not exist.
+- Images the site ships are real files in `src/assets/`, not CDN asset pointers; uploaded images go in the private `site-media` bucket; why: pointer URLs only resolve on Lovable hosting and the workspace blocks public buckets.
