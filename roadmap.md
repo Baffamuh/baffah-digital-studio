@@ -6,10 +6,14 @@
 - [x] Vercel production build
 
 ## Waiting on the owner
-- Create the administrator account (More → Users → Accounts), then share its email so it can be given the admin role
+- Create the admin account on the sign-in page with the approved email (baffahmuhammad0@gmail.com), confirm it, then add websites
 - Check the signed-in dashboard (not tested: the owner declined a temporary test account)
 - Email, phone, WhatsApp and address to publish (site_settings table)
 - Review the FAQ, Privacy Policy and Terms wording
+
+## Admin self-service
+- [x] Create-admin-account option, approved emails only
+- [x] Dashboard: add, edit, hide and delete website links shown in the portfolio
 
 ## Not started
 - Phase 4

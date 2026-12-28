@@ -59,6 +59,9 @@ export function SiteFooter() {
             <Link to="/terms" className="hover:text-cyan">
               Terms
             </Link>
+            <Link to="/auth" className="hover:text-cyan">
+              Admin
+            </Link>
           </p>
         </div>
       </div>

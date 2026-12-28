@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router"
 import { Inbox, LogOut } from "lucide-react";
 
 import { EmptyState } from "@/components/site/empty-state";
+import { WebsiteManager } from "@/components/site/website-manager";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/site";
@@ -15,20 +16,32 @@ export const Route = createFileRoute("/_authenticated/admin")({
   loader: async ({ context }) => {
     const role = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
     if (role.error) throw new Error("Could not check your access.");
-    if (!role.data) return { email: context.user.email, isAdmin: false, enquiries: [] };
+    if (!role.data)
+      return { email: context.user.email, isAdmin: false, enquiries: [], websites: [] };
     const enquiries = await supabase
       .from("enquiries")
       .select("id, name, email, phone, service, message, status, created_at")
       .order("created_at", { ascending: false })
       .limit(100);
     if (enquiries.error) throw new Error("Could not load enquiries.");
-    return { email: context.user.email, isAdmin: true, enquiries: enquiries.data };
+    const websites = await supabase
+      .from("projects")
+      .select("id, title, summary, url, image_path, published")
+      .order("sort_order")
+      .order("created_at", { ascending: false });
+    if (websites.error) throw new Error("Could not load your websites.");
+    return {
+      email: context.user.email,
+      isAdmin: true,
+      enquiries: enquiries.data,
+      websites: websites.data,
+    };
   },
   component: AdminPage,
 });
 
 function AdminPage() {
-  const { email, isAdmin, enquiries } = Route.useLoaderData();
+  const { email, isAdmin, enquiries, websites } = Route.useLoaderData();
   const router = useRouter();
   const navigate = useNavigate();
 
@@ -62,61 +75,64 @@ function AdminPage() {
             This account does not have administrator access.
           </p>
         ) : (
-          <section className="mt-10">
-            <h2 className="text-xl font-semibold">Enquiries</h2>
-            {enquiries.length === 0 ? (
-              <div className="mt-5">
-                <EmptyState
-                  icon={Inbox}
-                  title="No enquiries yet"
-                  text="Messages sent from the contact page will appear here."
-                />
-              </div>
-            ) : (
-              <ul className="mt-5 space-y-4">
-                {enquiries.map((item) => (
-                  <li key={item.id} className="rounded-xl border bg-card p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-semibold break-words">
-                        {item.name}
-                        {item.status === "new" ? (
-                          <span className="ml-3 rounded-full bg-primary px-2.5 py-0.5 text-xs text-primary-foreground">
-                            New
-                          </span>
-                        ) : null}
-                      </h3>
-                      <time className="text-xs text-muted-foreground">
-                        {new Date(item.created_at).toLocaleString("en-GB")}
-                      </time>
-                    </div>
-                    <p className="mt-2 text-sm break-words text-muted-foreground">
-                      <a href={`mailto:${item.email}`} className="text-primary hover:underline">
-                        {item.email}
-                      </a>
-                      {item.phone ? ` · ${item.phone}` : ""}
-                      {item.service ? ` · ${item.service}` : ""}
-                    </p>
-                    <p className="mt-4 break-words whitespace-pre-line">{item.message}</p>
-                    {item.status === "new" ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="mt-4"
-                        onClick={() => markRead(item.id)}
-                      >
-                        Mark as read
-                      </Button>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {enquiries.length === 100 ? (
-              <p className="mt-4 text-sm text-muted-foreground">
-                Showing the latest 100 enquiries.
-              </p>
-            ) : null}
-          </section>
+          <>
+            <WebsiteManager websites={websites} />
+            <section className="mt-10">
+              <h2 className="text-xl font-semibold">Enquiries</h2>
+              {enquiries.length === 0 ? (
+                <div className="mt-5">
+                  <EmptyState
+                    icon={Inbox}
+                    title="No enquiries yet"
+                    text="Messages sent from the contact page will appear here."
+                  />
+                </div>
+              ) : (
+                <ul className="mt-5 space-y-4">
+                  {enquiries.map((item) => (
+                    <li key={item.id} className="rounded-xl border bg-card p-6">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="font-semibold break-words">
+                          {item.name}
+                          {item.status === "new" ? (
+                            <span className="ml-3 rounded-full bg-primary px-2.5 py-0.5 text-xs text-primary-foreground">
+                              New
+                            </span>
+                          ) : null}
+                        </h3>
+                        <time className="text-xs text-muted-foreground">
+                          {new Date(item.created_at).toLocaleString("en-GB")}
+                        </time>
+                      </div>
+                      <p className="mt-2 text-sm break-words text-muted-foreground">
+                        <a href={`mailto:${item.email}`} className="text-primary hover:underline">
+                          {item.email}
+                        </a>
+                        {item.phone ? ` · ${item.phone}` : ""}
+                        {item.service ? ` · ${item.service}` : ""}
+                      </p>
+                      <p className="mt-4 break-words whitespace-pre-line">{item.message}</p>
+                      {item.status === "new" ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="mt-4"
+                          onClick={() => markRead(item.id)}
+                        >
+                          Mark as read
+                        </Button>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {enquiries.length === 100 ? (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  Showing the latest 100 enquiries.
+                </p>
+              ) : null}
+            </section>
+          </>
         )}
       </div>
     </main>

@@ -15,6 +15,13 @@
       "when": 1798300300776,
       "tag": "0001_tighten_table_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798434134163,
+      "tag": "0002_invited_admin_accounts",
+      "breakpoints": true
     }
   ]
 }

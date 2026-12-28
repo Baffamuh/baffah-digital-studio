@@ -1,5 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+
 export type WorkItem = {
   id: string;
   title: string;
@@ -12,33 +14,49 @@ export type WorkItem = {
 export function WorkCards({ items }: { items: WorkItem[] }) {
   return (
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item) => (
-        <li key={item.id} className="overflow-hidden rounded-xl border bg-card">
-          {item.image ? (
-            <img
-              src={item.image}
-              alt={item.title}
-              loading="lazy"
-              className="aspect-video w-full object-cover"
-            />
-          ) : null}
-          <div className="p-6">
-            <h2 className="text-lg font-semibold">{item.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
-            {item.url?.startsWith("https://") ? (
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
-              >
-                Visit
-                <ArrowUpRight className="size-4" aria-hidden="true" />
-              </a>
+      {items.map((item) => {
+        const link = item.url && /^https?:\/\//i.test(item.url) ? item.url : null;
+        return (
+          <li key={item.id} className="flex flex-col overflow-hidden rounded-xl border bg-card">
+            {link ? (
+              <div className="flex items-center gap-1.5 border-b bg-navy px-4 py-3">
+                <span className="size-2 shrink-0 rounded-full bg-navy-muted" aria-hidden="true" />
+                <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                <span className="size-2 shrink-0 rounded-full bg-cyan" aria-hidden="true" />
+                <span className="ml-2 min-w-0 truncate text-xs text-navy-foreground">
+                  {new URL(link).hostname}
+                </span>
+              </div>
             ) : null}
-          </div>
-        </li>
-      ))}
+            {item.image ? (
+              <img
+                src={item.image}
+                alt={item.title}
+                loading="lazy"
+                className="aspect-video w-full object-cover object-top"
+              />
+            ) : null}
+            <div className="flex flex-1 flex-col items-start p-6">
+              <h2 className="text-lg font-semibold break-words">{item.title}</h2>
+              {item.summary ? (
+                <p className="mt-2 text-sm leading-relaxed break-words text-muted-foreground">
+                  {item.summary}
+                </p>
+              ) : null}
+              {link ? (
+                <div className="mt-auto pt-5">
+                  <Button asChild>
+                    <a href={link} target="_blank" rel="noopener noreferrer">
+                      Visit live site
+                      <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }
