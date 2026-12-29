@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 
 import {
   AlertDialog,
@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchWebsiteDetails } from "@/lib/website-details";
 import { normalizeWebsiteUrl } from "@/lib/website-url";
 
 export type Website = {
@@ -43,6 +44,55 @@ export function WebsiteManager({ websites }: { websites: Website[] }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [fetching, setFetching] = useState(false);
+  const [screenshot, setScreenshot] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+
+  useEffect(() => {
+    if (!screenshot) return setPreview("");
+    const objectUrl = URL.createObjectURL(screenshot);
+    setPreview(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [screenshot]);
+
+  function startEditing(website: Website | null) {
+    setError("");
+    setNotice("");
+    setScreenshot(null);
+    setEditing(website);
+  }
+
+  /** Fills the empty boxes with the website's own wording and takes a picture of it. */
+  async function fillFromWebsite(event: MouseEvent<HTMLButtonElement>) {
+    const form = event.currentTarget.form;
+    if (!form) return;
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    setError("");
+    setNotice("");
+    const url = normalizeWebsiteUrl(field("url").value);
+    if (!url) return setError("Enter a valid website link, such as www.example.com.");
+
+    setFetching(true);
+    try {
+      const details = await fetchWebsiteDetails(url);
+      if (!field("title").value.trim()) field("title").value = details.title;
+      if (!field("summary").value.trim()) field("summary").value = details.description;
+      field("image").value = "";
+      setScreenshot(details.screenshot);
+      setNotice(
+        details.screenshot
+          ? "Details filled in. Check them, then save."
+          : "No picture could be taken. You can choose one yourself, then save.",
+      );
+    } catch (cause) {
+      setError(
+        cause instanceof Error && cause.message === "daily-limit"
+          ? "The free daily limit is used up. Try again tomorrow, or add the details yourself."
+          : "The website's details could not be read. You can add them yourself.",
+      );
+    }
+    setFetching(false);
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,7 +105,7 @@ export function WebsiteManager({ websites }: { websites: Website[] }) {
     if (!url) return setError("Enter a valid website link, such as www.example.com.");
 
     const file = form.get("image");
-    const image = file instanceof File && file.size > 0 ? file : null;
+    const image = file instanceof File && file.size > 0 ? file : screenshot;
     const extension = image ? IMAGE_TYPES[image.type] : undefined;
     if (image && (!extension || image.size > 5 * 1024 * 1024)) {
       return setError("The picture must be a PNG, JPG, WebP or AVIF file under 5 MB.");
@@ -98,6 +148,7 @@ export function WebsiteManager({ websites }: { websites: Website[] }) {
 
     setNotice(editing ? "Changes saved." : "Website added. Visitors can now see it.");
     formElement.reset();
+    setScreenshot(null);
     setEditing(null);
     await router.invalidate();
     setBusy(false);
@@ -127,7 +178,7 @@ export function WebsiteManager({ websites }: { websites: Website[] }) {
       .single();
     if (result.error) return setError("The website could not be deleted. Please try again.");
     if (website.image_path) await supabase.storage.from(BUCKET).remove([website.image_path]);
-    if (editing?.id === website.id) setEditing(null);
+    if (editing?.id === website.id) startEditing(null);
     await router.invalidate();
   }
 
@@ -166,8 +217,16 @@ export function WebsiteManager({ websites }: { websites: Website[] }) {
             placeholder="www.example.com"
             defaultValue={editing?.url ?? ""}
             maxLength={500}
+            onChange={() => setScreenshot(null)}
             required
           />
+          <Button type="button" variant="outline" disabled={fetching} onClick={fillFromWebsite}>
+            {fetching ? "Reading the website..." : "Fill from website"}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            Gets the name, description and a screenshot from the website. The link is sent to
+            Microlink, a free service with a small daily limit.
+          </p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="summary">Short description (optional)</Label>
@@ -177,7 +236,20 @@ export function WebsiteManager({ websites }: { websites: Website[] }) {
           <Label htmlFor="image">
             {editing?.image_path ? "Replace picture (optional)" : "Picture (optional)"}
           </Label>
-          <Input id="image" name="image" type="file" accept={Object.keys(IMAGE_TYPES).join(",")} />
+          {preview ? (
+            <img
+              src={preview}
+              alt="Screenshot taken from the website"
+              className="aspect-video w-full max-w-sm rounded-md border object-cover object-top"
+            />
+          ) : null}
+          <Input
+            id="image"
+            name="image"
+            type="file"
+            accept={Object.keys(IMAGE_TYPES).join(",")}
+            onChange={() => setScreenshot(null)}
+          />
           <p className="text-xs text-muted-foreground">A screenshot of the website works well.</p>
         </div>
 
@@ -193,11 +265,11 @@ export function WebsiteManager({ websites }: { websites: Website[] }) {
         ) : null}
 
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy || fetching}>
             {busy ? "Saving..." : editing ? "Save changes" : "Add website"}
           </Button>
           {editing ? (
-            <Button type="button" variant="outline" onClick={() => setEditing(null)}>
+            <Button type="button" variant="outline" onClick={() => startEditing(null)}>
               Cancel
             </Button>
           ) : null}
@@ -222,9 +294,7 @@ export function WebsiteManager({ websites }: { websites: Website[] }) {
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    setError("");
-                    setNotice("");
-                    setEditing(website);
+                    startEditing(website);
                     document.getElementById("title")?.focus();
                   }}
                 >
