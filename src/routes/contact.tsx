@@ -46,7 +46,13 @@ function ContactPage() {
                   <li key={method.label} className="flex gap-3">
                     <method.icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
                     {method.href ? (
-                      <a href={method.href} className="min-w-0 break-words hover:text-primary">
+                      <a
+                        href={method.href}
+                        {...(method.external
+                          ? { target: "_blank", rel: "noopener noreferrer" }
+                          : {})}
+                        className="min-w-0 break-words hover:text-primary"
+                      >
                         {method.label}
                       </a>
                     ) : (

@@ -19,7 +19,10 @@ export function ContactCta({ settings }: { settings: ContactSettings }) {
             {contactMethods(settings).map((method) =>
               method.href ? (
                 <Button key={method.label} asChild variant="outlineNavy" size="xl">
-                  <a href={method.href}>
+                  <a
+                    href={method.href}
+                    {...(method.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  >
                     <method.icon />
                     {method.label}
                   </a>
