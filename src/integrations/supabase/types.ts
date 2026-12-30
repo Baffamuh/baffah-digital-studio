@@ -238,8 +238,10 @@ export type Database = {
       projects: {
         Row: {
           created_at: string
+          for_sale: boolean
           id: string
           image_path: string | null
+          price_label: string
           published: boolean
           sort_order: number
           summary: string
@@ -249,8 +251,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          for_sale?: boolean
           id?: string
           image_path?: string | null
+          price_label?: string
           published?: boolean
           sort_order?: number
           summary?: string
@@ -259,8 +263,10 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          for_sale?: boolean
           id?: string
           image_path?: string | null
+          price_label?: string
           published?: boolean
           sort_order?: number
           summary?: string

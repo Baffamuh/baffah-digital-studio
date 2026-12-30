@@ -13,10 +13,12 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { formatPrice } from "@/lib/price";
 import { fetchWebsiteDetails } from "@/lib/website-details";
 import { normalizeWebsiteUrl } from "@/lib/website-url";
 
@@ -27,6 +29,8 @@ export type Website = {
   url: string | null;
   image_path: string | null;
   published: boolean;
+  price_label: string;
+  for_sale: boolean;
 };
 
 const BUCKET = "site-media";
@@ -128,6 +132,8 @@ export function WebsiteManager({ websites }: { websites: Website[] }) {
       summary: String(form.get("summary")).trim(),
       url,
       image_path: imagePath,
+      price_label: formatPrice(String(form.get("price"))),
+      for_sale: form.get("for_sale") === "on",
     };
     const result = editing
       ? await supabase.from("projects").update(values).eq("id", editing.id).select("id").single()
@@ -233,6 +239,24 @@ export function WebsiteManager({ websites }: { websites: Website[] }) {
           <Textarea id="summary" name="summary" defaultValue={editing?.summary} maxLength={400} />
         </div>
         <div className="space-y-2">
+          <Label htmlFor="price">Price (optional)</Label>
+          <Input
+            id="price"
+            name="price"
+            placeholder="150000"
+            defaultValue={editing?.price_label}
+            maxLength={50}
+          />
+          <p className="text-xs text-muted-foreground">
+            A number is shown in Naira. You can also write words, such as Negotiable. Visitors can
+            see the price.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Checkbox id="for_sale" name="for_sale" defaultChecked={editing?.for_sale ?? false} />
+          <Label htmlFor="for_sale">This project is for sale</Label>
+        </div>
+        <div className="space-y-2">
           <Label htmlFor="image">
             {editing?.image_path ? "Replace picture (optional)" : "Picture (optional)"}
           </Label>
@@ -289,6 +313,13 @@ export function WebsiteManager({ websites }: { websites: Website[] }) {
                 )}
               </h3>
               <p className="mt-1 text-sm break-all text-muted-foreground">{website.url}</p>
+              {website.for_sale || website.price_label ? (
+                <p className="mt-2 text-sm font-semibold break-words">
+                  {[website.for_sale ? "For sale" : "", website.price_label]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              ) : null}
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button
                   variant="outline"

@@ -8,6 +8,8 @@ export type WorkItem = {
   summary: string;
   url: string | null;
   image: string | null;
+  price?: string;
+  forSale?: boolean;
 };
 
 /** Cards for published projects and products. */
@@ -37,11 +39,19 @@ export function WorkCards({ items }: { items: WorkItem[] }) {
               />
             ) : null}
             <div className="flex flex-1 flex-col items-start p-6">
+              {item.forSale ? (
+                <p className="mb-3 rounded-full bg-cyan px-3 py-1 text-xs font-bold text-navy">
+                  For sale
+                </p>
+              ) : null}
               <h2 className="text-lg font-semibold break-words">{item.title}</h2>
               {item.summary ? (
                 <p className="mt-2 text-sm leading-relaxed break-words text-muted-foreground">
                   {item.summary}
                 </p>
+              ) : null}
+              {item.price ? (
+                <p className="mt-4 text-lg font-bold break-words text-primary">{item.price}</p>
               ) : null}
               {link ? (
                 <div className="mt-auto pt-5">

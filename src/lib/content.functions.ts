@@ -28,7 +28,7 @@ export const getProjects = createServerFn({ method: "GET" }).handler(async () =>
   const rows = unwrap(
     await publicClient()
       .from("projects")
-      .select("id, title, summary, url, image_path")
+      .select("id, title, summary, url, image_path, price_label, for_sale")
       .eq("published", true)
       .order("sort_order")
       .order("created_at", { ascending: false }),
@@ -36,6 +36,8 @@ export const getProjects = createServerFn({ method: "GET" }).handler(async () =>
   return Promise.all(
     (rows ?? []).map(async (row) => ({
       id: row.id,
+      price: row.price_label,
+      forSale: row.for_sale,
       title: row.title,
       summary: row.summary,
       url: row.url,

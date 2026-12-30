@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
     if (enquiries.error) throw new Error("Could not load enquiries.");
     const websites = await supabase
       .from("projects")
-      .select("id, title, summary, url, image_path, published")
+      .select("id, title, summary, url, image_path, published, price_label, for_sale")
       .order("sort_order")
       .order("created_at", { ascending: false });
     if (websites.error) throw new Error("Could not load your websites.");
