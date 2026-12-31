@@ -1,41 +1,44 @@
 import { Layers, MonitorSmartphone, Target, TrendingUp } from "lucide-react";
 
 import { Section, SectionHeading } from "@/components/site/section";
+import { useSiteText } from "@/components/site/use-site-text";
 
 const reasons = [
   {
     icon: Target,
     title: "Built around your goals",
-    text: "Work starts with the problem you need solved, then the technology is chosen to fit.",
+    key: "why_goals",
   },
   {
     icon: Layers,
     title: "One partner, many skills",
-    text: "Design, development, data, cloud and training are all available under one roof.",
+    key: "why_skills",
   },
   {
     icon: MonitorSmartphone,
     title: "Designed for every screen",
-    text: "Phone, tablet and desktop experiences are considered from the first draft.",
+    key: "why_screens",
   },
   {
     icon: TrendingUp,
     title: "Room to grow",
-    text: "Solutions are planned in stages so new features can be added without starting over.",
+    key: "why_grow",
   },
-];
+] as const;
 
 export function WhyUs() {
+  const text = useSiteText();
+
   return (
     <Section id="why-us">
-      <SectionHeading eyebrow="Why choose us" title="An approach that puts your needs first" />
+      <SectionHeading eyebrow="Why choose us" title={text("why_title")} />
       <ul className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2">
         {reasons.map((reason) => (
           <li key={reason.title} className="reveal grid grid-cols-[auto_minmax(0,1fr)] gap-5">
             <reason.icon className="size-8 text-primary" strokeWidth={1.5} aria-hidden="true" />
             <div>
               <h3 className="text-lg font-semibold">{reason.title}</h3>
-              <p className="mt-2 leading-relaxed text-muted-foreground">{reason.text}</p>
+              <p className="mt-2 leading-relaxed text-muted-foreground">{text(reason.key)}</p>
             </div>
           </li>
         ))}

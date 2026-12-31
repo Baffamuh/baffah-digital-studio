@@ -30,6 +30,9 @@ describe("Public pages", () => {
     "/privacy",
     "/terms",
     "/auth",
+    "/admin",
+    "/admin/services",
+    "/admin/enquiries",
   ])("has a page for %s", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 

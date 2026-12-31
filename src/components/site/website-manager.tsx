@@ -189,8 +189,8 @@ export function WebsiteManager({ websites }: { websites: Website[] }) {
   }
 
   return (
-    <section className="mt-10">
-      <h2 className="text-xl font-semibold">Your websites</h2>
+    <section>
+      <h2 className="text-2xl font-bold">Your websites</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Websites you add here appear on the home page and the Portfolio page.
       </p>

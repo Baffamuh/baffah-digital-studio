@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 
 import { QuoteButton } from "@/components/site/quote-button";
 import { Section, SectionHeading } from "@/components/site/section";
+import { useSiteText } from "@/components/site/use-site-text";
 
 const factors = [
   "The service or services you need",
@@ -12,13 +13,15 @@ const factors = [
 ];
 
 export function Pricing() {
+  const text = useSiteText();
+
   return (
     <Section id="pricing">
       <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <SectionHeading
           eyebrow="Pricing"
-          title="A quote that fits your project"
-          description="Every project is different, so pricing is based on what you actually need rather than a fixed package."
+          title={text("pricing_title")}
+          description={text("pricing_description")}
         />
         <div className="reveal rounded-2xl border bg-surface p-7 sm:p-9">
           <h3 className="text-lg font-semibold">What shapes your quote</h3>

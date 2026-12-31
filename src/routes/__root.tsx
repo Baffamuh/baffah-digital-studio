@@ -14,8 +14,9 @@ import appCss from "../styles.css?url";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { supabase } from "@/integrations/supabase/client";
-import { getServices } from "@/lib/content.functions";
+import { getServices, getSiteContent } from "@/lib/content.functions";
 import { site } from "@/lib/site";
+import type { SiteContent } from "@/lib/site-content";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -104,8 +105,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/png", href: "/favicon.png" },
     ],
   }),
-  // Footer content. A failure here must never take the whole site down.
-  loader: async () => ({ footerServices: await getServices().catch(() => []) }),
+  // Footer and editable wording. A failure here must never take the whole site down.
+  loader: async () => {
+    const [footerServices, content] = await Promise.all([
+      getServices().catch(() => []),
+      getSiteContent().catch((): SiteContent => ({})),
+    ]);
+    return { footerServices, content };
+  },
   staleTime: 5 * 60_000,
   shellComponent: RootShell,
   component: RootComponent,

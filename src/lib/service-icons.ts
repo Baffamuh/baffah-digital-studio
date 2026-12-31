@@ -22,3 +22,14 @@ const icons: Record<string, LucideIcon> = {
 };
 
 export const serviceIcon = (key: string): LucideIcon => icons[key] ?? Code;
+
+export const serviceIconChoices = [
+  { value: "ai", label: "Brain (AI)" },
+  { value: "code", label: "Code" },
+  { value: "chart", label: "Chart" },
+  { value: "cloud", label: "Cloud" },
+  { value: "training", label: "Graduation cap" },
+  { value: "web", label: "Web page" },
+  { value: "cart", label: "Shopping cart" },
+  { value: "mobile", label: "Phone" },
+];

@@ -29,6 +29,13 @@
       "when": 1798607792978,
       "tag": "0003_add_project_price_and_for_sale",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798702896148,
+      "tag": "0004_admin_dashboard_team_testimonials_content",
+      "breakpoints": true
     }
   ]
 }

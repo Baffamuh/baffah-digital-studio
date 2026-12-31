@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { imageUrl, publicClient, unwrap } from "./content.server";
+import { contentOverrides } from "./site-content";
 
 export const getSettings = createServerFn({ method: "GET" }).handler(async () => {
   const data = unwrap(
@@ -152,3 +153,48 @@ export const getPage = createServerFn({ method: "GET" })
       updatedAt: row.updated_at,
     };
   });
+
+export const getSiteContent = createServerFn({ method: "GET" }).handler(async () => {
+  const row = unwrap(await publicClient().from("site_settings").select("content").maybeSingle());
+  return contentOverrides(row?.content);
+});
+
+export const getTeam = createServerFn({ method: "GET" }).handler(async () => {
+  const rows = unwrap(
+    await publicClient()
+      .from("team_members")
+      .select("id, name, role_title, bio, image_path")
+      .eq("published", true)
+      .order("sort_order")
+      .order("created_at"),
+  );
+  return Promise.all(
+    (rows ?? []).map(async (row) => ({
+      id: row.id,
+      name: row.name,
+      role: row.role_title,
+      bio: row.bio,
+      image: await imageUrl(row.image_path),
+    })),
+  );
+});
+
+export const getTestimonials = createServerFn({ method: "GET" }).handler(async () => {
+  const rows = unwrap(
+    await publicClient()
+      .from("testimonials")
+      .select("id, author_name, author_detail, quote, image_path")
+      .eq("published", true)
+      .order("sort_order")
+      .order("created_at", { ascending: false }),
+  );
+  return Promise.all(
+    (rows ?? []).map(async (row) => ({
+      id: row.id,
+      name: row.author_name,
+      detail: row.author_detail,
+      quote: row.quote,
+      image: await imageUrl(row.image_path),
+    })),
+  );
+});

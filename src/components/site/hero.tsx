@@ -3,10 +3,13 @@ import { ArrowRight } from "lucide-react";
 
 import fullLogo from "@/assets/baffah-logo-full.webp";
 import { QuoteButton } from "@/components/site/quote-button";
+import { useSiteText } from "@/components/site/use-site-text";
 import { Button } from "@/components/ui/button";
 import { site } from "@/lib/site";
 
 export function Hero() {
+  const text = useSiteText();
+
   return (
     <section id="top" className="relative overflow-hidden bg-navy text-navy-foreground">
       <div aria-hidden="true" className="blueprint-grid absolute inset-0" />
@@ -25,8 +28,7 @@ export function Hero() {
             <span className="block text-cyan">Transform.</span>
           </h1>
           <p className="mt-7 max-w-xl text-base leading-relaxed text-navy-muted sm:text-lg">
-            Technology solutions for organisations ready to move forward, from AI and custom
-            software to websites, online stores and mobile apps.
+            {text("hero_text")}
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <QuoteButton variant="cyan" size="xl" />
