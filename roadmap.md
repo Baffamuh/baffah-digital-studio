@@ -8,6 +8,7 @@
 ## Waiting on the owner
 - Publish the site so visitors can see it
 - Review the FAQ, Privacy Policy and Terms wording
+- Delete the leftover "Temporary price test" entry under Portfolio if it is not wanted
 
 ## Admin self-service
 - [x] Create-admin-account option, approved emails only
@@ -16,5 +17,7 @@
 - [x] Contact details published; WhatsApp button opens a chat in a new tab (checked)
 - [x] "Fill from website" button; four projects show with pictures and descriptions
 
-## Not started
-- Phase 4
+## Phase 4: admin dashboard
+- [x] Overview, portfolio, services, products, pricing, blog, enquiries, FAQs, team, testimonials, website text, settings, pictures
+- [x] Project price and "For sale" label
+- [x] Code checks, automatic tests and Vercel production build pass (owner handles hands-on testing)
