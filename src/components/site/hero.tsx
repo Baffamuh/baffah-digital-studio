@@ -18,7 +18,7 @@ export function Hero() {
         className="absolute -top-40 right-[-10%] size-[36rem] rounded-full bg-primary/35 blur-3xl"
       />
       <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1.15fr_0.85fr] lg:py-32">
-        <div className="animate-in duration-700 fade-in slide-in-from-bottom-4 motion-reduce:animate-none">
+        <div>
           <p className="text-xs font-bold tracking-[0.2em] text-navy-muted uppercase sm:text-sm">
             {site.name}
           </p>

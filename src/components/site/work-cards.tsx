@@ -19,7 +19,10 @@ export function WorkCards({ items }: { items: WorkItem[] }) {
       {items.map((item) => {
         const link = item.url && /^https?:\/\//i.test(item.url) ? item.url : null;
         return (
-          <li key={item.id} className="flex flex-col overflow-hidden rounded-xl border bg-card">
+          <li
+            key={item.id}
+            className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-[border-color,box-shadow] duration-300 hover:border-primary/40 hover:shadow-xl focus-within:border-primary/40 focus-within:shadow-xl"
+          >
             {link ? (
               <div className="flex items-center gap-1.5 border-b bg-navy px-4 py-3">
                 <span className="size-2 shrink-0 rounded-full bg-navy-muted" aria-hidden="true" />
@@ -38,13 +41,13 @@ export function WorkCards({ items }: { items: WorkItem[] }) {
                 className="aspect-video w-full object-cover object-top"
               />
             ) : null}
-            <div className="flex flex-1 flex-col items-start p-6">
+            <div className="flex flex-1 flex-col items-start p-6 sm:p-7">
               {item.forSale ? (
                 <p className="mb-3 rounded-full bg-cyan px-3 py-1 text-xs font-bold text-navy">
                   For sale
                 </p>
               ) : null}
-              <h2 className="text-lg font-semibold break-words">{item.title}</h2>
+              <h2 className="text-xl leading-snug font-semibold break-words">{item.title}</h2>
               {item.summary ? (
                 <p className="mt-2 text-sm leading-relaxed break-words text-muted-foreground">
                   {item.summary}
@@ -54,8 +57,12 @@ export function WorkCards({ items }: { items: WorkItem[] }) {
                 <p className="mt-4 text-lg font-bold break-words text-primary">{item.price}</p>
               ) : null}
               {link ? (
-                <div className="mt-auto pt-5">
-                  <Button asChild>
+                <div className="mt-auto w-full pt-6">
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="h-11 w-full justify-between rounded-lg group-hover:border-primary/40 group-hover:text-primary"
+                  >
                     <a href={link} target="_blank" rel="noopener noreferrer">
                       Visit live site
                       <ArrowUpRight aria-hidden="true" />
