@@ -5,7 +5,14 @@
 - [x] Clearer desktop and mobile navigation; remove public Admin link
 - [x] Refine project and service cards, spacing and keyboard focus
 - [x] Check desktop and mobile layouts
-- Feature additions await the owner's choice; no paid AI or integrations enabled
+- No paid AI or integrations enabled
+
+## Visitor features
+
+- [x] Portfolio search and For sale filter with shareable links
+- [x] Project-specific enquiry links on homepage and portfolio cards
+- [x] Quick WhatsApp button across public pages
+- [ ] Check filtering, enquiry message and WhatsApp link
 
 ## Phases 2 and 3: public pages, backend, admin security
 

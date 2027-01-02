@@ -13,8 +13,9 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { QuickWhatsapp } from "@/components/site/quick-whatsapp";
 import { supabase } from "@/integrations/supabase/client";
-import { getServices, getSiteContent } from "@/lib/content.functions";
+import { getServices, getSiteContent, getSettings } from "@/lib/content.functions";
 import { site } from "@/lib/site";
 import type { SiteContent } from "@/lib/site-content";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -107,11 +108,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   }),
   // Footer and editable wording. A failure here must never take the whole site down.
   loader: async () => {
-    const [footerServices, content] = await Promise.all([
+    const [footerServices, content, contactSettings] = await Promise.all([
       getServices().catch(() => []),
       getSiteContent().catch((): SiteContent => ({})),
+      getSettings().catch(() => null),
     ]);
-    return { footerServices, content };
+    return { footerServices, content, contactSettings };
   },
   staleTime: 5 * 60_000,
   shellComponent: RootShell,
@@ -156,6 +158,7 @@ function RootComponent() {
           <Outlet />
         </div>
         <SiteFooter />
+        <QuickWhatsapp />
       </div>
     </QueryClientProvider>
   );

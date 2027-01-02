@@ -13,7 +13,7 @@ export function Projects({ projects }: { projects: WorkItem[] }) {
       <div className="reveal mt-12">
         {projects.length ? (
           <>
-            <WorkCards items={projects.slice(0, 3)} />
+            <WorkCards items={projects.slice(0, 3)} withEnquiry />
             <Button asChild variant="outline" size="xl" className="mt-8">
               <Link to="/portfolio">View portfolio</Link>
             </Button>

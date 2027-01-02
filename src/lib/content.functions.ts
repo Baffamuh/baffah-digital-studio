@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { imageUrl, publicClient, unwrap } from "./content.server";
 import { contentOverrides } from "./site-content";
+import { portfolioSearchFilter } from "./portfolio-search";
 
 export const getSettings = createServerFn({ method: "GET" }).handler(async () => {
   const data = unwrap(
@@ -46,6 +47,60 @@ export const getProjects = createServerFn({ method: "GET" }).handler(async () =>
     })),
   );
 });
+
+export const getPortfolioProjects = createServerFn({ method: "GET" })
+  .inputValidator((data) =>
+    z
+      .object({
+        q: z.string().max(100),
+        sale: z.boolean(),
+        page: z.number().int().min(1).max(10000),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    let query = publicClient()
+      .from("projects")
+      .select("id, title, summary, url, image_path, price_label, for_sale", { count: "exact" })
+      .eq("published", true);
+    if (data.sale) query = query.eq("for_sale", true);
+    const filter = portfolioSearchFilter(data.q);
+    if (filter) query = query.or(filter);
+    const result = await query
+      .order("sort_order")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range((data.page - 1) * 12, data.page * 12 - 1);
+    const rows = unwrap(result);
+    return {
+      total: result.count ?? 0,
+      items: await Promise.all(
+        (rows ?? []).map(async (row) => ({
+          id: row.id,
+          title: row.title,
+          summary: row.summary,
+          url: row.url,
+          price: row.price_label,
+          forSale: row.for_sale,
+          image: await imageUrl(row.image_path),
+        })),
+      ),
+    };
+  });
+
+export const getEnquiryProject = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.object({ id: z.string() }).parse(data))
+  .handler(async ({ data }) => {
+    if (!z.string().uuid().safeParse(data.id).success) return null;
+    return unwrap(
+      await publicClient()
+        .from("projects")
+        .select("id, title")
+        .eq("id", data.id)
+        .eq("published", true)
+        .maybeSingle(),
+    );
+  });
 
 export const getProducts = createServerFn({ method: "GET" }).handler(async () => {
   const rows = unwrap(

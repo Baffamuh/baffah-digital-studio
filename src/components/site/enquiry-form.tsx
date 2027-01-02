@@ -31,9 +31,11 @@ const OTHER = "Something else";
 export function EnquiryForm({
   services,
   defaultService = "",
+  defaultMessage = "",
 }: {
   services: string[];
   defaultService?: string;
+  defaultMessage?: string;
 }) {
   const send = useServerFn(submitEnquiry);
   const [sent, setSent] = useState(false);
@@ -45,7 +47,7 @@ export function EnquiryForm({
       email: "",
       phone: "",
       service: defaultService,
-      message: "",
+      message: defaultMessage,
       trap: "",
     },
   });

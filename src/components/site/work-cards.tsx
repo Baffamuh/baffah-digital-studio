@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
 
@@ -13,7 +14,13 @@ export type WorkItem = {
 };
 
 /** Cards for published projects and products. */
-export function WorkCards({ items }: { items: WorkItem[] }) {
+export function WorkCards({
+  items,
+  withEnquiry = false,
+}: {
+  items: WorkItem[];
+  withEnquiry?: boolean;
+}) {
   return (
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => {
@@ -56,18 +63,27 @@ export function WorkCards({ items }: { items: WorkItem[] }) {
               {item.price ? (
                 <p className="mt-4 text-lg font-bold break-words text-primary">{item.price}</p>
               ) : null}
-              {link ? (
-                <div className="mt-auto w-full pt-6">
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="h-11 w-full justify-between rounded-lg group-hover:border-primary/40 group-hover:text-primary"
-                  >
-                    <a href={link} target="_blank" rel="noopener noreferrer">
-                      Visit live site
-                      <ArrowUpRight aria-hidden="true" />
-                    </a>
-                  </Button>
+              {link || withEnquiry ? (
+                <div className="mt-auto grid w-full gap-2 pt-6">
+                  {withEnquiry ? (
+                    <Button asChild className="h-11 w-full rounded-lg">
+                      <Link to="/contact" search={{ project: item.id }}>
+                        Enquire about this project
+                      </Link>
+                    </Button>
+                  ) : null}
+                  {link ? (
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="h-11 w-full justify-between rounded-lg group-hover:border-primary/40 group-hover:text-primary"
+                    >
+                      <a href={link} target="_blank" rel="noopener noreferrer">
+                        Visit live site
+                        <ArrowUpRight aria-hidden="true" />
+                      </a>
+                    </Button>
+                  ) : null}
                 </div>
               ) : null}
             </div>
